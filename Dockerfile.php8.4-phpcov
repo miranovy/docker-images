@@ -1,0 +1,9 @@
+FROM miranovy/php:8.4
+
+ARG PHPCOV_VERSION=13.2.1
+
+USER root
+RUN wget -q -O /usr/bin/phpcov https://phar.phpunit.de/phpcov-${PHPCOV_VERSION}.phar && \
+    chmod a+x /usr/bin/phpcov
+
+USER docker
