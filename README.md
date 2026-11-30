@@ -1,8 +1,18 @@
 # Docker images
 
-Docker images
+Docker images published as `miranovy/php` and `miranovy/gradle`.
 
 ## Images
+
+| Image | Dockerfile | Base image |
+|-------|------------|------------|
+| `miranovy/php:8.4` | `Dockerfile.php8.4` | `thecodingmachine/php:8.4-v5-apache` |
+| `miranovy/php:8.4-node24` | `Dockerfile.php8.4-node24` | `thecodingmachine/php:8.4-v5-apache-node24` |
+| `miranovy/php:8.4-node26` | `Dockerfile.php8.4-node26` | `thecodingmachine/php:8.4-v5-apache-node26` |
+| `miranovy/php:8.4-phpcov11.0.3` | `Dockerfile.php8.4-phpcov` | `miranovy/php:8.4` |
+| `miranovy/php:8.4-phpcov13` | `Dockerfile.php8.4-phpcov` | `miranovy/php:8.4` |
+| `miranovy/gradle:jdk17-jammy` | `Dockerfile.gradle17-jammy` | `gradle:jdk17-jammy` |
+| `miranovy/gradle:jdk21-jammy` | `Dockerfile.gradle21-jammy` | `gradle:jdk21-jammy` |
 
 ### php:8.4
 
@@ -10,18 +20,6 @@ Contains:
 
 * php 8.4
 * apache
-* make
-* jq
-
-For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
-
-### php:8.4-node22
-
-Contains:
-
-* php 8.4
-* apache
-* node 22
 * make
 * jq
 
@@ -39,80 +37,29 @@ Contains:
 
 For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
 
-### php:8.4-phpcov8.2.1
+### php:8.4-node26
 
 Contains:
 
 * php 8.4
 * apache
-* phpcov 8.2.1
+* node 26
 * make
 * jq
 
 For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
 
-### php:8.4-phpcov10.0.1
+### php:8.4-phpcov11.0.3, php:8.4-phpcov13
 
-Contains:
+Built on top of `miranovy/php:8.4`. Contains:
 
 * php 8.4
 * apache
-* phpcov 10.0.1
+* phpcov (11.0.3, resp. 13.2.1)
 * make
 * jq
 
-For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
-
-### php:7.4-node10
-
-Contains:
-
-* php 7.4
-* node 10
-* apache
-* make
-* jq
-* phpcov
-
-For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
-
-### php:7.4-node16
-
-Contains:
-
-* php 7.4
-* node 16
-* apache
-* make
-* jq
-* phpcov
-
-For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
-
-### php:8.2-node16
-
-Contains:
-
-* php 8.2
-* node 16
-* apache
-* make
-* jq
-* phpcov
-
-For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
-
-### php:8.2-node18
-
-Contains:
-
-* php 8.2
-* node 18
-* apache
-* make
-* jq
-
-For details see [thecodingmachine/docker-images-php](https://github.com/thecodingmachine/docker-images-php)
+The phpcov version is selected by the `PHPCOV_VERSION` build argument (default `13.2.1`).
 
 ### gradle:jdk17-jammy
 
@@ -123,15 +70,39 @@ Contains:
 * make
 * jq
 
-For details see [gradle:jdk17-jammy](https://hub.docker.com/layers/library/gradle/jdk17-jammy/images/sha256-57ce6546b88b3bdccad9e5c6fb3dd4545da61315ba9df80eb35a36ba9c40322a?context=explore)
+For details see [gradle:jdk17-jammy](https://hub.docker.com/_/gradle)
 
 ### gradle:jdk21-jammy
 
 Contains:
 
-* gradle 8.6
+* gradle
 * jdk 21
 * make
 * jq
 
-For details see [gradle:jdk21-jammy](https://hub.docker.com/layers/library/gradle/jdk21-jammy/images/sha256-d7c9827aa7c7f6555921e1c31fdd1f3ab3f2eaec8a4931a896afd3eea6fb032a?context=explore)
+For details see [gradle:jdk21-jammy](https://hub.docker.com/_/gradle)
+
+## Build
+
+Images are built with `docker buildx`:
+
+```bash
+docker buildx build -f Dockerfile.php8.4 -t miranovy/php:8.4 .
+docker buildx build -f Dockerfile.php8.4-node24 -t miranovy/php:8.4-node24 .
+docker buildx build -f Dockerfile.php8.4-node26 -t miranovy/php:8.4-node26 .
+```
+
+The phpcov images are based on `miranovy/php:8.4`, so build that image first:
+
+```bash
+docker buildx build -f Dockerfile.php8.4-phpcov -t miranovy/php:8.4-phpcov11.0.3 --build-arg PHPCOV_VERSION=11.0.3 .
+docker buildx build -f Dockerfile.php8.4-phpcov -t miranovy/php:8.4-phpcov13 --build-arg PHPCOV_VERSION=13.2.1 .
+```
+
+Gradle images:
+
+```bash
+docker buildx build -f Dockerfile.gradle17-jammy -t miranovy/gradle:jdk17-jammy .
+docker buildx build -f Dockerfile.gradle21-jammy -t miranovy/gradle:jdk21-jammy .
+```
